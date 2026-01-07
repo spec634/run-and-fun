@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmo Runner | Endless Adventure</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Nunito:wght@400;600&display=swap">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --secondary: #FF6584;
+            --accent: #36D1DC;
+            --background: #1A1A2E;
+            --surface: #16213E;
+            --text: #F8F9FA;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        .game-wrapper {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(22, 33, 62, 0.95);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 4px solid var(--primary);
+            position: relative;
+        }
+        .game-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--accent));
+            z-index: -1;
+            border-radius: 30px;
+            opacity: 0.3;
+            filter: blur(15px);
+        }
+        .game-header {
+            padding: 25px 30px;
+            background: rgba(26, 26, 46, 0.9);
+            text-align: center;
+            border-bottom: 3px dashed var(--accent);
+        }
+        .game-title {
+            font-family: 'Comic Neue', cursive;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--secondary), var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+        }
+        .game-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-box {
+            background: linear-gradient(145deg, #2D3047, #1F2138);
+            padding: 15px 25px;
+            border-radius: 18px;
+            border: 2px solid rgba(108, 99, 255, 0.3);
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+        .stat-box:hover {
+            transform: translateY(-5px);
+        }
+        .stat-label {
+            font-size: 1rem;
+            color: #A0A3BD;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            font-family: 'Comic Neue', cursive;
+            color: var(--accent);
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+        }
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(to bottom, #0F3460, #1A1A2E);
+            overflow: hidden;
+        }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .controls {
+            padding: 25px 30px;
+            background: rgba(26, 26, 46, 0.8);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border-top: 3px dashed var(--secondary);
+        }
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .game-btn {
+            font-family: 'Comic Neue', cursive;
+            font-size: 1.4rem;
+            padding: 18px 45px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            min-width: 200px;
+        }
+        .game-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.7s;
+        }
+        .game-btn:hover::after {
+            left: 100%;
+        }
+        #startBtn {
+            background: linear-gradient(145deg, var(--secondary), #FF4D7A);
+            color: white;
+            box-shadow: 0 10px 20px rgba(255, 101, 132, 0.3);
+        }
+        #startBtn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 101, 132, 0.4);
+        }
+        #jumpBtn {
+            background: linear-gradient(145deg, var(--primary), #5A52E0);
+            color: white;
+            box-shadow: 0 10px 20px rgba(108, 99, 255, 0.3);
+        }
+        #jumpBtn:active {
+            transform: scale(0.95);
+        }
+        .instructions {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            border: 2px solid rgba(54, 209, 220, 0.2);
+        }
+        kbd {
+            background: var(--surface);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            border: 2px solid var(--accent);
+            margin: 0 5px;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+        .powerup-hint {
+            color: var(--accent);
+            font-weight: bold;
+            animation: glow 2s infinite;
+        }
+        @keyframes glow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(26, 26, 46, 0.97);
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            border: 5px solid var(--secondary);
+            width: 90%;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+        .game-over h2 {
+            font-family: 'Comic Neue', cursive;
+            font-size: 3.5rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+        }
+        .final-score {
+            font-size: 4rem;
+            color: var(--accent);
+            font-family: 'Comic Neue', cursive;
+            margin: 25px 0;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .achievement {
+            background: rgba(54, 209, 220, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid var(--accent);
+        }
+        @media (max-width: 768px) {
+            .game-title { font-size: 2.5rem; }
+            .game-area { height: 350px; }
+            .stat-box { min-width: 140px; padding: 12px 20px; }
+            .stat-value { font-size: 1.8rem; }
+            .game-btn { padding: 15px 30px; font-size: 1.2rem; min-width: 160px; }
+            .button-group { flex-direction: column; align-items: center; }
+            .game-over { padding: 30px; }
+        }
+        .character-face {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        .eyes {
+            display: flex;
+            gap: 15px;
+            margin-top: -10px;
+        }
+        .eye {
+            width: 18px;
+            height: 25px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+        }
+        .eye::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #333;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .mouth {
+            width: 30px;
+            height: 15px;
+            background: white;
+            border-radius: 0 0 20px 20px;
+            position: absolute;
+            bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="game-header">
+            <h1 class="game-title">🌈 Cosmo Runner</h1>
+            <p class="game-subtitle">Run, jump, collect! How far can you go in this endless adventure?</p>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-label">🏃‍♂️ DISTANCE</div>
+                    <div class="stat-value" id="distance">0m</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">⭐ COINS</div>
+                    <div class="stat-value" id="coins">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">⚡ SPEED</div>
+                    <div class="stat-value" id="speed">1.0x</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">🔥 COMBO</div>
+                    <div class="stat-value" id="combo">1x</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <canvas id="gameCanvas"></canvas>
+            
+            <div class="character-face">
+                <div class="eyes">
+                    <div class="eye"></div>
+                    <div class="eye"></div>
+                </div>
+                <div class="mouth"></div>
+            </div>
+
+            <div id="gameOverScreen" class="game-over">
+                <h2>🎮 Game Over!</h2>
+                <p>You ran an amazing</p>
+                <div class="final-score" id="finalScore">0 m</div>
+                <p>and collected <span id="finalCoins" style="color:#FFD700;font-weight:bold;">0</span> shiny coins!</p>
+                
+                <div class="achievement">
+                    <p>🏆 <strong>New Achievement Unlocked!</strong></p>
+                    <p id="achievementText">First steps in Cosmo Runner!</p>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <button id="restartBtn" class="game-btn" style="background:linear-gradient(145deg, #36D1DC, #5B86E5);">
+                        🚀 PLAY AGAIN
+                    </button>
+                </div>
+                <p style="margin-top: 20px; color: #A0A3BD; font-size: 0.9rem;">
+                    Connect to Poki SDK for global leaderboards!
+                </p>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="button-group">
+                <button id="startBtn" class="game-btn">🎯 START RUN</button>
+                <button id="jumpBtn" class="game-btn">🦘 JUMP / SPACE</button>
+            </div>
+            
+            <div class="instructions">
+                <p>Press <kbd>SPACE</kbd>, <kbd>UP ARROW</kbd> or tap JUMP to leap over obstacles!</p>
+                <p>Collect <span class="powerup-hint">golden stars</span> to boost your score multiplier!</p>
+                <p>⚠️ Avoid red spikes and gaps to keep running!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME CONFIGURATION ====================
+        const CONFIG = {
+            INITIAL_SPEED: 4,
+            SPEED_INCREASE: 0.002,
+            MAX_SPEED: 12,
+            PLAYER_SAFE_TIME: 90,
+            COIN_MULTIPLIER_DURATION: 300
+        };
+
+        // ==================== GAME STATE ====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        let gameRunning = false;
+        let gameSpeed = CONFIG.INITIAL_SPEED;
+        let distance = 0;
+        let coins = 0;
+        let combo = 1;
+        let comboTime = 0;
+        let safeTime = CONFIG.PLAYER_SAFE_TIME;
+        let highScore = localStorage.getItem('cosmoHighScore') || 0;
+        let animationId = null;
+
+        // ==================== CUTE PLAYER CHARACTER ====================
+        const player = {
+            x: 100,
+            y: canvas.height - 120,
+            width: 50,
+            height: 60,
+            velocityY: 0,
+            jumpPower: -16,
+            gravity: 0.7,
+            isJumping: false,
+            color: '#6C63FF',
+            expression: 'happy',
+            trail: []
+        };
+
+        // ==================== GAME ELEMENTS ====================
+        let platforms = [];
+        let obstacles = [];
+        let coinsList = [];
+        let particles = [];
+        let clouds = [];
+
+        // ==================== INITIALIZATION ====================
+        function initGame() {
+            platforms = [{ x: 0, width: canvas.width, height: 40, color: '#36D1DC' }];
+            obstacles = [];
+            coinsList = [];
+            particles = [];
+            clouds = [];
+            distance = 0;
+            coins = 0;
+            combo = 1;
+            comboTime = 0;
+            safeTime = CONFIG.PLAYER_SAFE_TIME;
+            gameSpeed = CONFIG.INITIAL_SPEED;
+            player.y = canvas.height - 120;
+            player.velocityY = 0;
+            player.isJumping = false;
+            player.trail = [];
+            player.expression = 'happy';
+
+            // Create cute clouds
+            for (let i = 0; i < 8; i++) {
+                clouds.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height * 0.4,
+                    width: 60 + Math.random() * 80,
+                    speed: 0.5 + Math.random() * 1.5
+                });
+            }
+
+            generateInitialElements();
+            updateUI();
+        }
+
+        function generateInitialElements() {
+            for (let i = 0; i < 15; i++) {
+                generatePlatform(platforms[platforms.length - 1].x + canvas.width);
+                generateObstacle(obstacles.length > 0 ? obstacles[obstacles.length - 1].x + 350 : 600);
+                generateCoin(coinsList.length > 0 ? coinsList[coinsList.length - 1].x + 150 : 400);
+            }
+        }
+
+        function generatePlatform(lastX) {
+            const width = canvas.width;
+            const height = 40;
+            const hue = (180 + distance * 0.1) % 360;
+            platforms.push({
+                x: lastX + width,
+                width: width,
+                height: height,
+                color: `hsl(${hue}, 70%, 50%)`
+            });
+        }
+
+        function generateObstacle(lastX) {
+            const types = [
+                { name: 'spike', width: 35, height: 40, color: '#FF6584' },
+                { name: 'rock', width: 50, height: 40, color: '#A0A3BD' },
+                { name: 'cactus', width: 40, height: 60, color: '#4CAF50' }
+            ];
+            const type = types[Math.floor(Math.random() * types.length)];
+            
+            obstacles.push({
+                x: lastX + 250 + Math.random() * 300,
+                y: canvas.height - 100 - type.height,
+                ...type,
+                wobble: Math.random() * Math.PI * 2
+            });
+        }
+
+        function generateCoin(lastX) {
+            coinsList.push({
+                x: lastX + 80 + Math.random() * 200,
+                y: canvas.height - 140,
+                radius: 14,
+                collected: false,
+                spin: Math.random() * Math.PI * 2,
+                floatOffset: Math.random() * Math.PI * 2
+            });
+        }
+
+        // ==================== DRAWING FUNCTIONS ====================
+        function drawBackground() {
+            // Sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0F3460');
+            gradient.addColorStop(1, '#1A1A2E');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw cute clouds
+            clouds.forEach(cloud => {
+                cloud.x -= cloud.speed * 0.5;
+                if (cloud.x < -cloud.width) {
+                    cloud.x = canvas.width + 50;
+                    cloud.y = Math.random() * canvas.height * 0.4;
+                }
+                
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.beginPath();
+                ctx.arc(cloud.x, cloud.y, cloud.width * 0.2, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.width * 0.3, cloud.y - 10, cloud.width * 0.25, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.width * 0.6, cloud.y, cloud.width * 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Cloud face
+                ctx.fillStyle = '#6C63FF';
+                ctx.beginPath();
+                ctx.arc(cloud.x + cloud.width * 0.2, cloud.y - 5, 4, 0, Math.PI * 2);
+                ctx.arc(cloud.x + cloud.width * 0.5, cloud.y - 5, 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.beginPath();
+                ctx.arc(cloud.x + cloud.width * 0.35, cloud.y + 5, 6, 0, Math.PI);
+                ctx.strokeStyle = '#6C63FF';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            });
+
+            // Distant mountains
+            ctx.fillStyle = 'rgba(15, 52, 96, 0.6)';
+            for (let i = 0; i < 5; i++) {
+                const x = (i * 300 - distance * 0.1) % (canvas.width + 300) - 150;
+                ctx.beginPath();
+                ctx.moveTo(x, canvas.height - 40);
+                ctx.lineTo(x + 150, canvas.height - 140);
+                ctx.lineTo(x + 300, canvas.height - 40);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function drawPlatforms() {
+            platforms.forEach(platform => {
+                platform.x -= gameSpeed;
+                
+                // Platform top
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, canvas.height - platform.height, platform.width, platform.height);
+                
+                // Platform 3D effect
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                ctx.fillRect(platform.x, canvas.height - platform.height, platform.width, 10);
+                
+                // Platform pattern (cute dots)
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                for (let i = 0; i < platform.width; i += 40) {
+                    ctx.beginPath();
+                    ctx.arc(platform.x + i + 20, canvas.height - platform.height + 20, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // Safe zone indicator for first 3 seconds
+                if (safeTime > 0 && platform.x < 200 && platform.x > -100) {
+                    ctx.strokeStyle = 'rgba(54, 209, 220, 0.5)';
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([10, 10]);
+                    ctx.strokeRect(platform.x, canvas.height - platform.height, platform.width, platform.height);
+                    ctx.setLineDash([]);
+                }
+            });
+
+            // Generate new platforms
+            if (platforms[platforms.length - 1].x <= canvas.width) {
+                generatePlatform(platforms[platforms.length - 1].x + canvas.width);
+            }
+            if (platforms[0].x < -canvas.width) {
+                platforms.shift();
+            }
+        }
+
+        function drawPlayer() {
+            // Store position for trail
+            player.trail.push({ x: player.x + 25, y: player.y + 30 });
+            if (player.trail.length > 10) player.trail.shift();
+
+            // Draw trail
+            player.trail.forEach((pos, i) => {
+                const alpha = i / player.trail.length * 0.3;
+                ctx.fillStyle = `rgba(108, 99, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, 15 - i * 1.2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw player body (cute capsule shape)
+            ctx.fillStyle = player.color;
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.width, player.height, 25);
+            ctx.fill();
+
+            // Draw cute face based on expression
+            ctx.fillStyle = 'white';
+            
+            // Eyes
+            const eyeY = player.y + 20;
+            const eyeSpacing = player.isJumping ? 18 : 15;
+            const leftEyeX = player.x + player.width/2 - eyeSpacing;
+            const rightEyeX = player.x + player.width/2 + eyeSpacing;
+            
+            ctx.beginPath();
+            ctx.arc(leftEyeX, eyeY, 8, 0, Math.PI * 2);
+            ctx.arc(rightEyeX, eyeY, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pupils
+            ctx.fillStyle = '#333';
+            const pupilOffset = player.isJumping ? 2 : 0;
+            ctx.beginPath();
+            ctx.arc(leftEyeX + pupilOffset, eyeY, 4, 0, Math.PI * 2);
+            ctx.arc(rightEyeX + pupilOffset, eyeY, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mouth
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            
+            if (player.expression === 'happy') {
+                ctx.arc(player.x + player.width/2, player.y + 40, 15, 0.2, Math.PI - 0.2);
+            } else if (player.expression === 'surprised') {
+                ctx.arc(player.x + player.width/2, player.y + 45, 10, 0, Math.PI * 2);
+            } else {
+                ctx.arc(player.x + player.width/2, player.y + 45, 15, Math.PI + 0.2, Math.PI * 2 - 0.2);
+            }
+            ctx.stroke();
+
+            // Draw little arms
+            ctx.strokeStyle = player.color;
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            
+            const armSwing = Math.sin(distance * 0.1) * 15;
+            ctx.beginPath();
+            ctx.moveTo(player.x + 10, player.y + 25);
+            ctx.lineTo(player.x + 10 - armSwing, player.y + 25 - 10);
+            ctx.moveTo(player.x + player.width - 10, player.y + 25);
+            ctx.lineTo(player.x + player.width - 10 + armSwing, player.y + 25 - 10);
+            ctx.stroke();
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(obs => {
+                obs.x -= gameSpeed;
+                obs.wobble += 0.1;
+
+                // Draw based on type
+                ctx.save();
+                ctx.translate(obs.x + obs.width/2, obs.y + obs.height/2);
+                
+                // Wobble effect
+                ctx.rotate(Math.sin(obs.wobble) * 0.05);
+                
+                if (obs.name === 'spike') {
+                    // Cute spike
+                    ctx.fillStyle = obs.color;
+                    ctx.beginPath();
+                    ctx.moveTo(-obs.width/2, obs.height/2);
+                    ctx.lineTo(0, -obs.height/2);
+                    ctx.lineTo(obs.width/2, obs.height/2);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Spike face
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(-8, -5, 3, 0, Math.PI * 2);
+                    ctx.arc(8, -5, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(0, 5, 4, 0, Math.PI);
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    
+                } else if (obs.name === 'rock') {
+                    // Cute rock
+                    ctx.fillStyle = obs.color;
+                    ctx.beginPath();
+                    ctx.roundRect(-obs.width/2, -obs.height/2, obs.width, obs.height, 10);
+                    ctx.fill();
+                    
+                    // Rock details
+                    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+                    ctx.beginPath();
+                    ctx.arc(-10, -5, 4, 0, Math.PI * 2);
+                    ctx.arc(10, 5, 3, 0, Math.PI * 2);
+                    ctx.arc(0, 8, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                } else if (obs.name === 'cactus') {
+                    // Cute cactus
+                    ctx.fillStyle = obs.color;
+                    ctx.beginPath();
+                    ctx.roundRect(-obs.width/2, -obs.height/2, obs.width, obs.height, 5);
+                    ctx.fill();
+                    
+                    // Cactus arms
+                    ctx.fillRect(-obs.width/2 - 15, -obs.height/2 + 20, 15, 10);
+                    ctx.fillRect(obs.width/2, -obs.height/2 + 10, 15, 10);
+                    
+                    // Cactus face
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(-8, -10, 3, 0, Math.PI * 2);
+                    ctx.arc(8, -10, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(0, 5, 4, 0, Math.PI);
+                    ctx.strokeStyle = 'white';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+                
+                ctx.restore();
+            });
+
+            // Generate new obstacles
+            if (obstacles.length === 0 || obstacles[obstacles.length - 1].x < canvas.width - 400) {
+                generateObstacle(obstacles.length > 0 ? obstacles[obstacles.length - 1].x : canvas.width);
+            }
+            obstacles = obstacles.filter(obs => obs.x > -100);
+        }
+
+        function drawCoins() {
+            coinsList.forEach(coin => {
+                coin.x -= gameSpeed;
+                coin.spin += 0.08;
+                coin.floatOffset += 0.05;
+                
+                const floatY = Math.sin(coin.floatOffset) * 10;
+                
+                // Draw shiny coin
+                ctx.save();
+                ctx.translate(coin.x, coin.y + floatY);
+                ctx.rotate(coin.spin);
+                
+                // Outer glow
+                const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, coin.radius * 1.5);
+                gradient.addColorStop(0, 'rgba(255, 215, 0, 0.8)');
+                gradient.addColorStop(1, 'rgba(255, 215, 0, 0)');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(0, 0, coin.radius * 1.5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Coin body
+                const coinGradient = ctx.createRadialGradient(0, 0, 0, 0, 0, coin.radius);
+                coinGradient.addColorStop(0, '#FFD700');
+                coinGradient.addColorStop(0.7, '#FFA500');
+                coinGradient.addColorStop(1, '#FF8C00');
+                ctx.fillStyle = coinGradient;
+                ctx.beginPath();
+                ctx.arc(0, 0, coin.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Star in the middle
+                ctx.fillStyle = '#FFF';
+                drawStar(0, 0, 5, coin.radius * 0.6, 3);
+                ctx.fill();
+                
+                // Sparkle effect
+                if (Math.sin(coin.spin * 3) > 0.8) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i < 4; i++) {
+                        ctx.rotate(Math.PI / 2);
+                        ctx.beginPath();
+                        ctx.moveTo(coin.radius + 3, 0);
+                        ctx.lineTo(coin.radius + 10, 0);
+                        ctx.stroke();
+                    }
+                }
+                
+                ctx.restore();
+            });
+
+            // Generate new coins
+            if (coinsList.length === 0 || coinsList[coinsList.length - 1].x < canvas.width - 150) {
+                generateCoin(coinsList.length > 0 ? coinsList[coinsList.length - 1].x : canvas.width);
+            }
+            coinsList = coinsList.filter(coin => !coin.collected && coin.x > -50);
+        }
+
+        function drawStar(cx, cy, spikes, outerRadius, innerRadius) {
+            let rot = Math.PI / 2 * 3;
+            let x = cx;
+            let y = cy;
+            let step = Math.PI / spikes;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - outerRadius);
+            
+            for (let i = 0; i < spikes; i++) {
+                x = cx + Math.cos(rot) * outerRadius;
+                y = cy + Math.sin(rot) * outerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+
+                x = cx + Math.cos(rot) * innerRadius;
+                y = cy + Math.sin(rot) * innerRadius;
+                ctx.lineTo(x, y);
+                rot += step;
+            }
+            ctx.lineTo(cx, cy - outerRadius);
+            ctx.closePath();
+        }
+
+        function drawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                p.vy += 0.1;
+                p.alpha -= 0.02;
+                
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                
+                if (p.type === 'star') {
+                    drawStar(p.x, p.y, 5, p.size, p.size * 0.5);
+                } else {
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                }
+                
+                ctx.fill();
+                
+                if (p.life <= 0 || p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            ctx.globalAlpha = 1.0;
+        }
+
+        function drawHUD() {
+            // Combo indicator
+            if (combo > 1) {
+                ctx.fillStyle = `rgba(255, 101, 132, ${0.3 + Math.sin(distance * 0.2) * 0.2})`;
+                ctx.font = 'bold 40px "Comic Neue", cursive';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${combo}x COMBO!`, canvas.width/2, 80);
+                
+                // Draw combo stars
+                for (let i = 0; i < combo; i++) {
+                    ctx.save();
+                    ctx.translate(canvas.width/2 + (i - (combo-1)/2) * 50, 120);
+                    ctx.rotate(distance * 0.02 + i);
+                    ctx.fillStyle = '#FFD700';
+                    drawStar(0, 0, 5, 12, 6);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            
+            // Safe time indicator
+            if (safeTime > 0) {
+                ctx.fillStyle = 'rgba(54, 209, 220, 0.7)';
+                ctx.font = '20px "Nunito", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Beginner's protection: ${(safeTime/60).toFixed(1)}s`, 20, 40);
+            }
+        }
+
+        // ==================== UPDATE FUNCTIONS ====================
+        function updatePlayer() {
+            // Apply gravity
+            player.velocityY += player.gravity;
+            player.y += player.velocityY;
+
+            // Ground collision
+            const groundLevel = canvas.height - 120;
+            if (player.y >= groundLevel) {
+                player.y = groundLevel;
+                player.velocityY = 0;
+                player.isJumping = false;
+            }
+
+            // Update expression based on state
+            if (player.velocityY < -5) {
+                player.expression = 'surprised';
+            } else if (player.isJumping) {
+                player.expression = 'happy';
+            } else {
+                player.expression = Math.sin(distance * 0.1) > 0.5 ? 'happy' : 'neutral';
+            }
+
+            // Decrease safe time
+            if (safeTime > 0) {
+                safeTime--;
+            }
+        }
+
+        function updateCollisions() {
+            // Coin collection
+            coinsList.forEach(coin => {
+                if (!coin.collected && 
+                    player.x < coin.x + coin.radius &&
+                    player.x + player.width > coin.x - coin.radius &&
+                    player.y < coin.y + coin.radius + 20 &&
+                    player.y + player.height > coin.y - coin.radius) {
+                    
+                    coin.collected = true;
+                    coins++;
+                    
+                    // Combo system
+                    comboTime = CONFIG.COIN_MULTIPLIER_DURATION;
+                    combo = Math.min(combo + 0.25, 5);
+                    
+                    // Create collection particles
+                    for (let i = 0; i < 12; i++) {
+                        particles.push({
+                            x: coin.x,
+                            y: coin.y,
+                            vx: (Math.random() - 0.5) * 8,
+                            vy: (Math.random() - 0.5) * 8 - 2,
+                            size: Math.random() * 4 + 2,
+                            life: 40,
+                            alpha: 1,
+                            color: '#FFD700',
+                            type: 'star'
+                        });
+                    }
+                    
+                    updateUI();
+                }
+            });
+
+            // Obstacle collision (only if safe time expired)
+            if (safeTime <= 0) {
+                for (const obs of obstacles) {
+                    if (player.x < obs.x + obs.width &&
+                        player.x + player.width > obs.x &&
+                        player.y < obs.y + obs.height &&
+                        player.y + player.height > obs.y) {
+                        
+                        // Create collision particles
+                        for (let i = 0; i < 20; i++) {
+                            particles.push({
+                                x: player.x + player.width/2,
+                                y: player.y + player.height/2,
+                                vx: (Math.random() - 0.5) * 10,
+                                vy: (Math.random() - 0.5) * 10 - 5,
+                                size: Math.random() * 6 + 3,
+                                life: 30,
+                                alpha: 1,
+                                color: obs.color,
+                                type: 'circle'
+                            });
+                        }
+                        
+                        gameOver();
+                        return;
+                    }
+                }
+            }
+
+            // Update combo timer
+            if (comboTime > 0) {
+                comboTime--;
+                if (comboTime <= 0) {
+                    combo = 1;
+                }
+            }
+        }
+
+        function updateGameState() {
+            // Increase distance with combo bonus
+            distance += gameSpeed * 0.1 * combo;
+            
+            // Gradually increase speed
+            if (gameSpeed < CONFIG.MAX_SPEED) {
+                gameSpeed += CONFIG.SPEED_INCREASE;
+            }
+            
+            // Update UI
+            updateUI();
+            
+            // Create running particles occasionally
+            if (Math.random() < 0.3 && !player.isJumping) {
+                particles.push({
+                    x: player.x + Math.random() * player.width,
+                    y: player.y + player.height,
+                    vx: -gameSpeed * 0.5,
+                    vy: Math.random() * 2,
+                    size: Math.random() * 3 + 1,
+                    life: 20,
+                    alpha: 0.7,
+                    color: player.color,
+                    type: 'circle'
+                });
+            }
+        }
+
+        // ==================== GAME FLOW ====================
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            drawBackground();
+            drawPlatforms();
+            drawObstacles();
+            drawCoins();
+            drawParticles();
+            drawPlayer();
+            drawHUD();
+
+            updatePlayer();
+            updateCollisions();
+            updateGameState();
+
+            // Check if player has played for 1+ minutes
+            if (distance > 1000) {
+                document.getElementById('achievementText').textContent = 
+                    "Marathon Runner! You played for over 1 minute!";
+            }
+
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            if (gameRunning) return;
+            
+            initGame();
+            gameRunning = true;
+            document.getElementById('startBtn').textContent = '🏃‍♂️ RUNNING...';
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('gameOverScreen').style.display = 'none';
+            
+            // Start Poki gameplay (if SDK integrated)
+            // if (typeof PokiSDK !== 'undefined') PokiSDK.gameplayStart();
+            
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        function jump() {
+            if (!gameRunning || player.isJumping) return;
+            
+            player.velocityY = player.jumpPower;
+            player.isJumping = true;
+            
+            // Jump particles
+            for (let i = 0; i < 8; i++) {
+                particles.push({
+                    x: player.x + player.width/2,
+                    y: player.y + player.height,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: Math.random() * -3 - 2,
+                    size: Math.random() * 4 + 2,
+                    life: 25,
+                    alpha: 0.8,
+                    color: player.color,
+                    type: 'circle'
+                });
+            }
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            
+            // Update high score
+            const currentScore = Math.floor(distance);
+            if (currentScore > highScore) {
+                highScore = currentScore;
+                localStorage.setItem('cosmoHighScore', highScore);
+            }
+            
+            // Update game over screen
+            document.getElementById('startBtn').textContent = '🎯 PLAY AGAIN';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('finalScore').textContent = Math.floor(distance) + ' m';
+            document.getElementById('finalCoins').textContent = coins;
+            
+            // Set achievement text based on score
+            let achievement = "Good start! Keep going!";
+            if (distance > 500) achievement = "Great run! You're getting better!";
+            if (distance > 1000) achievement = "Amazing! You're a running star! ⭐";
+            if (distance > 2000) achievement = "Legendary! You're a Cosmo Runner master! 🌟";
+            
+            document.getElementById('achievementText').textContent = achievement;
+            document.getElementById('gameOverScreen').style.display = 'block';
+            
+            // Submit to Poki leaderboard (if SDK integrated)
+            // if (typeof PokiSDK !== 'undefined') PokiSDK.submitScore(Math.floor(distance));
+        }
+
+        function updateUI() {
+            document.getElementById('distance').textContent = Math.floor(distance) + 'm';
+            document.getElementById('coins').textContent = coins;
+            document.getElementById('speed').textContent = (gameSpeed / CONFIG.INITIAL_SPEED).toFixed(1) + 'x';
+            document.getElementById('combo').textContent = combo.toFixed(1) + 'x';
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('jumpBtn').addEventListener('click', jump);
+        document.getElementById('restartBtn').addEventListener('click', startGame);
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.code === 'Space' || e.code === 'ArrowUp') && gameRunning) {
+                e.preventDefault();
+                jump();
+            }
+            if (e.code === 'Enter' && !gameRunning) {
+                startGame();
+            }
+        });
+
+        // Touch controls for mobile
+        canvas.addEventListener('touchstart', (e) => {
+            if (gameRunning) {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            if (gameRunning) {
+                initGame();
+            }
+        });
+
+        // Add roundRect polyfill for older browsers
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                if (w < 2 * r) r = w / 2;
+                if (h < 2 * r) r = h / 2;
+                this.beginPath();
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
+
+        // Initialize the game (but don't start)
+        initGame();
+        
+        // Draw a cute preview screen
+        function drawPreview() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawBackground();
+            drawPlatforms();
+            
+            // Draw preview coins
+            coinsList.slice(0, 3).forEach(coin => {
+                ctx.save();
+                ctx.translate(coin.x, coin.y);
+                ctx.rotate(coin.spin);
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.arc(0, 0, coin.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+            
+            // Draw preview player
+            ctx.fillStyle = player.color;
+            ctx.beginPath();
+            ctx.roundRect(player.x, player.y, player.width, player.height, 25);
+            ctx.fill();
+            
+            // Draw cute face
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(player.x + 20, player.y + 20, 8, 0, Math.PI * 2);
+            ctx.arc(player.x + 30, player.y + 20, 8, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        drawPreview();
+    </script>
+</body>
+</html>
